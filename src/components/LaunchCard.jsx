@@ -2,6 +2,7 @@ import { Card, Badge } from 'react-bootstrap';
 import { useNavigate } from 'react-router-dom';
 import { formatShortDate, getLaunchStatus } from '../services/utils';
 import { FaRocket, FaCalendarAlt } from 'react-icons/fa';
+import imagenPredeterminada from '../assets/img/imagen_predeterminada.jpg';
 
 const LaunchCard = ({ launch }) => {
   const navigate = useNavigate();
@@ -10,6 +11,10 @@ const LaunchCard = ({ launch }) => {
   const handleClick = () => {
     navigate(`/launch/${launch.id}`);
   };
+
+  // Verificar si hay imagen disponible en la API
+  const imagenLaunch = launch.links?.patch?.small || launch.links?.patch?.large || null;
+  const imagenSrc = imagenLaunch || imagenPredeterminada;
 
   return (
     <Card
@@ -20,9 +25,13 @@ const LaunchCard = ({ launch }) => {
       <div className="card-img-wrapper">
         <Card.Img
           variant="top"
-          src={launch.links?.patch?.small || 'https://via.placeholder.com/300x200?text=No+Image'}
+          src={imagenSrc}
           alt={launch.name}
           className="launch-card-img"
+          onError={(e) => {
+            // Fallback adicional por si la imagen de la API falla al cargar
+            e.target.src = imagenPredeterminada;
+          }}
         />
         <Badge
           bg={status.variant}

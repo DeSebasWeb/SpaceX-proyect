@@ -1,15 +1,24 @@
 import { Card, ListGroup, Badge } from 'react-bootstrap';
 import { FaRocket, FaWeightHanging, FaDollarSign, FaCheckCircle } from 'react-icons/fa';
+import imagenPredeterminada from '../assets/img/imagen_predeterminada.jpg';
 
 const RocketCard = ({ rocket }) => {
+  // Verificar si hay imágenes disponibles en la API
+  const imagenRocket = rocket.flickr_images?.[0] || null;
+  const imagenSrc = imagenRocket || imagenPredeterminada;
+
   return (
     <Card className="rocket-card h-100 bg-dark text-light">
       <div className="rocket-img-wrapper">
         <Card.Img
           variant="top"
-          src={rocket.flickr_images?.[0] || 'https://via.placeholder.com/400x300?text=No+Image'}
+          src={imagenSrc}
           alt={rocket.name}
           className="rocket-card-img"
+          onError={(e) => {
+            // Fallback adicional por si la imagen de la API falla al cargar
+            e.target.src = imagenPredeterminada;
+          }}
         />
         {rocket.active && (
           <Badge bg="success" className="position-absolute top-0 end-0 m-2">
